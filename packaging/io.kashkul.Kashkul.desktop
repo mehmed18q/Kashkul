@@ -1,0 +1,22 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Kashkul
+GenericName=Clipboard manager
+GenericName[fa]=مدیریت کلیپ‌بورد
+Comment=Clipboard history, snippets and passwords
+Comment[fa]=تاریخچهٔ کلیپ‌بورد، یادداشت‌ها و رمزها
+Exec=/usr/bin/kashkul
+TryExec=/usr/bin/kashkul
+Icon=io.kashkul.Kashkul
+Terminal=false
+Categories=Utility;
+StartupNotify=false
+StartupWMClass=Kashkul
+Keywords=clipboard;history;paste;snippet;password;vault;
+Actions=picker;
+
+[Desktop Action picker]
+Name=Quick picker
+Name[fa]=انتخاب سریع
+Exec=/usr/bin/kashkul --popup

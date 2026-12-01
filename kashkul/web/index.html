@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' qrc:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'"
+    />
+    <title>Kashkul</title>
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/entries.css" />
+    <link rel="stylesheet" href="css/overlays.css" />
+    <link rel="stylesheet" href="css/forms.css" />
+    <link rel="stylesheet" href="css/header.css" />
+    <script src="qrc:///qtwebchannel/qwebchannel.js" defer></script>
+    <script src="js/sprite.js" defer></script>
+    <script src="js/fa.js" defer></script>
+    <script src="js/i18n.js" defer></script>
+    <script src="js/util.js" defer></script>
+    <script src="js/native.js" defer></script>
+    <script src="js/view-model.js" defer></script>
+    <script src="js/entry-view.js" defer></script>
+    <script src="js/store.js" defer></script>
+    <script src="js/overlays.js" defer></script>
+    <script src="js/header.js" defer></script>
+    <script src="js/timeline.js" defer></script>
+    <script src="js/sidebar.js" defer></script>
+    <script src="js/details.js" defer></script>
+    <script src="js/entry-form.js" defer></script>
+    <script src="js/secret-form.js" defer></script>
+    <script src="js/settings-form.js" defer></script>
+    <script src="js/app.js" defer></script>
+  </head>
+  <body data-theme="light" data-palette="ocean" data-density="comfortable">
+    <div class="app" id="app">
+      <aside class="sidebar" id="sidebar">
+        <div class="brand">
+          <span class="brand-mark"><svg><use href="#i-kashkul" /></svg></span>
+          <div>
+            <div class="brand-name" data-t>Kashkul</div>
+            <div class="brand-tagline" data-t>Clipboard &amp; password keeper</div>
+          </div>
+        </div>
+
+        <nav class="nav" id="view-nav" data-t-aria="Views">
+          <button class="nav-item" data-view="all">
+            <svg><use href="#i-history" /></svg><span data-t>History</span><span class="nav-count" data-count="all"></span>
+          </button>
+          <button class="nav-item" data-view="pinned">
+            <svg><use href="#i-pin" /></svg><span data-t>Pinned</span><span class="nav-count" data-count="pinned"></span>
+          </button>
+          <button class="nav-item" data-view="saved">
+            <svg><use href="#i-bookmark" /></svg><span data-t>Saved</span><span class="nav-count" data-count="saved"></span>
+          </button>
+          <button class="nav-item" data-view="secrets">
+            <svg><use href="#i-key" /></svg><span data-t>Passwords</span><span class="nav-count" data-count="secrets"></span>
+          </button>
+        </nav>
+
+        <section class="nav-section">
+          <header class="nav-heading"><span data-t>Types</span></header>
+          <nav class="nav" id="type-nav" data-t-aria="Types">
+            <button class="nav-item" data-view="text">
+              <svg><use href="#i-text" /></svg><span data-t>Text</span><span class="nav-count" data-count="text"></span>
+            </button>
+            <button class="nav-item" data-view="links">
+              <svg><use href="#i-link" /></svg><span data-t>Links</span><span class="nav-count" data-count="links"></span>
+            </button>
+            <button class="nav-item" data-view="commands">
+              <svg><use href="#i-terminal" /></svg><span data-t>Commands &amp; code</span><span class="nav-count" data-count="commands"></span>
+            </button>
+            <button class="nav-item" data-view="colors">
+              <svg><use href="#i-palette" /></svg><span data-t>Colors</span><span class="nav-count" data-count="colors"></span>
+            </button>
+            <button class="nav-item" data-view="images">
+              <svg><use href="#i-image" /></svg><span data-t>Images</span><span class="nav-count" data-count="images"></span>
+            </button>
+          </nav>
+        </section>
+
+        <div class="sidebar-bottom">
+          <button class="record-card" id="record-toggle" aria-pressed="true">
+            <span class="record-dot"></span>
+            <span class="record-text"><strong id="record-title"></strong><small id="record-hint"></small></span>
+            <svg class="record-icon"><use href="#i-pause" /></svg>
+          </button>
+          <button class="shortcut-card" id="shortcut-card" data-t-title="Open the quick picker">
+            <svg><use href="#i-zap" /></svg>
+            <span data-t>Quick picker</span>
+            <kbd id="shortcut-label" dir="ltr"></kbd>
+          </button>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <button class="icon-button" id="toggle-sidebar" data-t-title="Toggle sidebar"><svg><use href="#i-sidebar" /></svg></button>
+          <div class="title-block">
+            <h1 id="page-title"></h1>
+            <p id="page-subtitle"></p>
+          </div>
+          <label class="search">
+            <svg><use href="#i-search" /></svg>
+            <input id="search" type="search" autocomplete="off" spellcheck="false" data-t-placeholder="Search everything you kept…" />
+            <kbd>/</kbd>
+          </label>
+          <div class="top-actions">
+            <button class="button primary" id="new-button" aria-haspopup="menu">
+              <svg><use href="#i-plus" /></svg><span data-t>New</span><svg class="caret"><use href="#i-caret" /></svg>
+            </button>
+            <button class="icon-button" id="language-button" data-t-title="Application language" data-t-aria="Application language"
+              aria-haspopup="listbox" aria-expanded="false" aria-controls="language-menu"><svg><use href="#i-language" /></svg></button>
+            <div class="theme-anchor">
+              <button class="icon-button" id="theme-button" data-t-title="Toggle theme"><svg><use href="#i-moon" /></svg></button>
+              <button class="icon-button" id="theme-settings-button" data-t-title="Theme and colors" data-t-aria="Theme and colors"
+                aria-expanded="false" aria-controls="theme-panel"><svg aria-hidden="true"><use href="#i-chevron" /></svg></button>
+              <section id="theme-panel" class="theme-panel" data-t-aria="Theme and colors" hidden>
+                <div class="theme-panel-heading">
+                  <h2 data-t>Theme &amp; colors</h2>
+                  <button class="icon-button small" id="theme-close" data-t-aria="Close"><svg aria-hidden="true"><use href="#i-close" /></svg></button>
+                </div>
+                <fieldset>
+                  <legend data-t>Appearance</legend>
+                  <div class="theme-modes">
+                    <button data-theme-choice="light"><svg aria-hidden="true"><use href="#i-sun" /></svg><span data-t>Light</span></button>
+                    <button data-theme-choice="dark"><svg aria-hidden="true"><use href="#i-moon" /></svg><span data-t>Dark</span></button>
+                    <button data-theme-choice="auto"><svg aria-hidden="true"><use href="#i-monitor" /></svg><span data-t>Automatic</span></button>
+                  </div>
+                  <p id="theme-system-status"></p>
+                </fieldset>
+                <fieldset>
+                  <legend data-t>Color palette</legend>
+                  <div class="theme-palette-grid">
+                    <button class="palette-choice" data-palette="ocean" data-palette-choice="ocean"><span class="palette-swatch"></span><span data-t>ocean</span></button>
+                    <button class="palette-choice" data-palette="forest" data-palette-choice="forest"><span class="palette-swatch"></span><span data-t>forest</span></button>
+                    <button class="palette-choice" data-palette="violet" data-palette-choice="violet"><span class="palette-swatch"></span><span data-t>violet</span></button>
+                    <button class="palette-choice" data-palette="rose" data-palette-choice="rose"><span class="palette-swatch"></span><span data-t>rose</span></button>
+                    <button class="palette-choice" data-palette="amber" data-palette-choice="amber"><span class="palette-swatch"></span><span data-t>amber</span></button>
+                    <button class="palette-choice" data-palette="slate" data-palette-choice="slate"><span class="palette-swatch"></span><span data-t>slate</span></button>
+                  </div>
+                </fieldset>
+                <fieldset>
+                  <legend data-t>Density</legend>
+                  <div class="theme-modes two">
+                    <button data-density-choice="comfortable"><span data-t>Comfortable</span></button>
+                    <button data-density-choice="compact"><span data-t>Compact</span></button>
+                  </div>
+                </fieldset>
+              </section>
+            </div>
+            <button class="icon-button" id="settings-button" data-t-title="Settings (Ctrl+,)"><svg><use href="#i-settings" /></svg></button>
+          </div>
+        </header>
+
+        <div class="banner warn" id="vault-banner" hidden role="alert">
+          <svg><use href="#i-lock" /></svg>
+          <div><strong id="vault-banner-title"></strong><span id="vault-banner-text"></span></div>
+          <button class="button" id="vault-banner-retry" data-t>Try again</button>
+        </div>
+        <div class="banner info" id="paused-banner" hidden>
+          <svg><use href="#i-pause" /></svg>
+          <div><strong data-t>Recording is paused</strong><span data-t>Nothing you copy is kept until you resume.</span></div>
+          <button class="button" id="paused-banner-resume"><svg><use href="#i-play" /></svg><span data-t>Resume</span></button>
+        </div>
+
+        <div class="toolbar" id="toolbar">
+          <span class="result-count" id="result-count"></span>
+          <div class="toolbar-group end">
+            <button class="button ghost" id="sort-button" aria-haspopup="menu"><svg><use href="#i-sort" /></svg><span id="sort-label"></span><svg class="caret"><use href="#i-caret" /></svg></button>
+            <button class="button ghost danger" id="clear-history"><svg><use href="#i-eraser" /></svg><span data-t>Clear history</span></button>
+          </div>
+        </div>
+
+        <section class="timeline" id="timeline" tabindex="-1" aria-live="polite"></section>
+
+        <footer class="statusbar">
+          <div class="status-left">
+            <span class="status-item" id="status-recording"></span>
+            <span class="status-separator">·</span>
+            <span class="status-item" id="status-count"></span>
+            <span class="status-separator">·</span>
+            <button class="status-link" id="status-vault" type="button"></button>
+          </div>
+          <div class="developer-credit">
+            <span translate="no">Kashkul</span><span class="version-chip" id="app-version" dir="ltr"></span>
+            <span class="status-separator">·</span>
+            <span data-t>Development by</span>
+            <a href="https://github.com/mehmed18q" id="author-link" translate="no">Sadeq Kiomarsi</a>
+            <a href="https://github.com/mehmed18q/Kashkul" id="repository-link" data-t-title="Source code on GitHub"><svg><use href="#i-github" /></svg></a>
+          </div>
+        </footer>
+      </main>
+
+      <aside class="drawer" id="drawer" hidden></aside>
+    </div>
+
+    <div class="menu" id="menu" role="menu" hidden></div>
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+    <dialog class="sheet medium" id="entry-dialog"></dialog>
+    <dialog class="sheet medium" id="secret-dialog"></dialog>
+    <dialog class="sheet" id="settings-dialog"></dialog>
+    <dialog class="sheet small" id="confirm-dialog"></dialog>
+    <dialog class="sheet small" id="close-dialog"></dialog>
+    <div class="loading" id="loading"><span class="spinner"></span></div>
+  </body>
+</html>

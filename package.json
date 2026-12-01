@@ -1,0 +1,8 @@
+{
+  "name": "kashkul-interface",
+  "private": true,
+  "description": "Interface tests for Kashkul (no dependencies; Node 20+)",
+  "scripts": {
+    "test": "node --test tests/js/*.test.cjs"
+  }
+}

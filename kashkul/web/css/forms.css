@@ -1,0 +1,314 @@
+/* Editors (snippet, password), the shortcut recorder and settings extras. */
+.field textarea.content-input {
+  min-height: 150px;
+  max-height: 46vh;
+  line-height: 1.6;
+  unicode-bidi: plaintext;
+}
+.field textarea.content-input.mono {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  direction: ltr;
+  text-align: left;
+  tab-size: 2;
+}
+.field textarea.note-input {
+  min-height: 64px;
+  unicode-bidi: plaintext;
+}
+.field-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--faint);
+  font-size: 11px;
+}
+.format-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.format-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.format-choice svg {
+  width: 14px;
+  height: 14px;
+  color: var(--tile, var(--muted));
+}
+.format-choice:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.format-choice[aria-pressed='true'] {
+  border-color: var(--tile, var(--accent));
+  background: color-mix(in srgb, var(--tile, var(--accent)), var(--paper) 88%);
+  color: var(--text);
+  font-weight: 600;
+}
+.editor-foot-note {
+  color: var(--faint);
+  font-size: 11px;
+}
+
+/* Password input with reveal and generate */
+.password-row {
+  display: flex;
+  gap: 6px;
+}
+.password-input {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.field .password-input input {
+  padding-inline-end: 38px;
+  font-family: var(--mono);
+  direction: ltr;
+  text-align: left;
+}
+.password-input .icon-button {
+  position: absolute;
+  top: 3px;
+  inset-inline-end: 3px;
+  height: 28px;
+  min-width: 28px;
+}
+[dir='rtl'] .password-input .icon-button {
+  inset-inline-end: auto;
+  right: 3px;
+}
+.password-row .button {
+  height: 34px;
+}
+.strength {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.strength-bars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  flex: 1;
+}
+.strength-bars span {
+  height: 4px;
+  border-radius: 4px;
+  background: var(--line-soft);
+  transition: background 0.2s;
+}
+.strength[data-score='1'] .strength-bars span:nth-child(-n + 1),
+.strength[data-score='0'] .strength-bars span:nth-child(-n + 1) {
+  background: var(--err);
+}
+.strength[data-score='2'] .strength-bars span:nth-child(-n + 2) {
+  background: var(--warn);
+}
+.strength[data-score='3'] .strength-bars span:nth-child(-n + 3) {
+  background: var(--ok);
+}
+.strength[data-score='4'] .strength-bars span {
+  background: var(--ok);
+}
+.generator {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 8px 10px;
+  border-radius: var(--radius-small);
+  background: var(--hover);
+  font-size: 12px;
+  color: var(--muted);
+}
+.generator input[type='range'] {
+  width: 120px;
+  accent-color: var(--solid);
+}
+.generator label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.generator input[type='checkbox'] {
+  accent-color: var(--solid);
+}
+.vault-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: var(--radius-small);
+  background: color-mix(in srgb, var(--ok-soft), var(--paper) 30%);
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+.vault-note svg {
+  width: 16px;
+  height: 16px;
+  color: var(--ok);
+  margin-top: 1px;
+}
+.vault-note.warn {
+  background: var(--warn-soft);
+}
+.vault-note.warn svg {
+  color: var(--warn);
+}
+
+/* Shortcut recorder */
+.shortcut-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--raised);
+}
+.shortcut-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.recorder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 170px;
+  height: 38px;
+  padding: 0 12px;
+  border: 1.5px dashed var(--line);
+  border-radius: var(--radius-small);
+  background: var(--paper);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  direction: ltr;
+}
+.recorder:hover {
+  border-color: var(--accent);
+}
+.recorder.recording {
+  border-style: solid;
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent), transparent 82%);
+  animation: breathe 1.4s ease-in-out infinite;
+}
+@keyframes breathe {
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent), transparent 90%);
+  }
+}
+.recorder kbd {
+  font-size: 12px;
+  color: var(--text);
+}
+.shortcut-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.shortcut-status svg {
+  width: 15px;
+  height: 15px;
+  margin-top: 2px;
+}
+.shortcut-status.ok {
+  color: var(--ok);
+}
+.shortcut-status.warn {
+  color: var(--warn);
+}
+.shortcut-status.err {
+  color: var(--err);
+}
+.shortcut-status.info {
+  color: var(--muted);
+}
+.command-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 10px;
+  border-radius: var(--radius-small);
+  background: var(--code);
+  border: 1px solid var(--line-soft);
+  direction: ltr;
+}
+.command-line code {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11.5px;
+}
+.shortcuts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.shortcuts kbd {
+  justify-self: start;
+}
+.path-text {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  direction: ltr;
+  unicode-bidi: isolate;
+  overflow-wrap: anywhere;
+}
+
+/* The close prompt */
+.close-options {
+  display: grid;
+  gap: 8px;
+}
+.close-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  text-align: start;
+}
+.close-option:hover {
+  border-color: var(--accent);
+  background: var(--hover);
+}
+.close-option .tile {
+  --tile: var(--accent);
+}
+.close-option.quit .tile {
+  --tile: var(--err);
+}
+.close-option span:last-child {
+  display: flex;
+  flex-direction: column;
+}
+.close-option small {
+  color: var(--muted);
+}
