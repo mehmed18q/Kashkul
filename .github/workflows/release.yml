@@ -22,6 +22,10 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
+    env:
+      # The Ubuntu mirror beside GitHub's runners; archive.ubuntu.com is slower and
+      # sometimes unreachable from them.
+      UBUNTU_MIRROR: http://azure.archive.ubuntu.com/ubuntu
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - name: Build and test on Ubuntu 24.04
@@ -30,7 +34,7 @@ jobs:
         run: |
           docker run --rm --init --mount "type=bind,source=$PWD/dist,target=/packages,readonly" \
             ubuntu:24.04@sha256:33ceb71981b602c1a7443a53469e4dba065f7503eab3078a2d7a57a2ab987517 \
-            sh -c 'apt-get update -qq && apt-get install -y --no-install-recommends /packages/*.deb >/tmp/install.log && QT_QPA_PLATFORM=offscreen kashkul --version'
+            sh -c "sed -i -E 's#http://(archive|security)\.ubuntu\.com/ubuntu/?#$UBUNTU_MIRROR/#g' /etc/apt/sources.list.d/ubuntu.sources && apt-get update -qq && apt-get install -y --no-install-recommends /packages/*.deb >/tmp/install.log && QT_QPA_PLATFORM=offscreen kashkul --version"
       - name: Upload tested installer
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:

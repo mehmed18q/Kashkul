@@ -25,8 +25,15 @@ def main():
     parser.add_argument("--skip-image-build", action="store_true")
     args = parser.parse_args()
     if not args.skip_image_build:
+        # UBUNTU_MIRROR (for example http://azure.archive.ubuntu.com/ubuntu) replaces
+        # archive.ubuntu.com inside the image.
+        mirror = (
+            ["--build-arg", f"UBUNTU_MIRROR={os.environ['UBUNTU_MIRROR']}"]
+            if os.environ.get("UBUNTU_MIRROR")
+            else []
+        )
         subprocess.run(
-            ["docker", "build", "-f", "packaging/ubuntu24.Dockerfile", "-t", IMAGE, "."],
+            ["docker", "build", *mirror, "-f", "packaging/ubuntu24.Dockerfile", "-t", IMAGE, "."],
             cwd=ROOT,
             check=True,
         )

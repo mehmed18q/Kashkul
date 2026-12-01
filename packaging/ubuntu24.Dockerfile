@@ -1,6 +1,13 @@
 # Release builds run here so the bundle only needs Ubuntu 24.04's GLIBC.
 FROM ubuntu:24.04@sha256:33ceb71981b602c1a7443a53469e4dba065f7503eab3078a2d7a57a2ab987517
 ENV DEBIAN_FRONTEND=noninteractive
+# An optional Ubuntu mirror (CI uses the one beside its runners) and retries, so a
+# slow or unreachable archive.ubuntu.com does not fail the build.
+ARG UBUNTU_MIRROR=
+RUN printf 'Acquire::Retries "5";\n' > /etc/apt/apt.conf.d/80-retries \
+    && if [ -n "$UBUNTU_MIRROR" ]; then sed -i -E \
+        "s#http://(archive|security)\.ubuntu\.com/ubuntu/?#${UBUNTU_MIRROR%/}/#g" \
+        /etc/apt/sources.list.d/ubuntu.sources; fi
 RUN apt-get update && apt-get install -y --no-install-recommends \
     python3 python3-venv python3-dev binutils curl ca-certificates \
     dpkg-dev apt-utils gnupg desktop-file-utils hicolor-icon-theme \
