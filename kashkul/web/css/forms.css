@@ -312,3 +312,17 @@
 .close-option small {
   color: var(--muted);
 }
+
+/* About, with the application icon */
+.setting.about {
+  justify-content: flex-start;
+}
+.setting.about .text {
+  flex: 1;
+}
+.about-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px #4b2fb033;
+}

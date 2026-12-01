@@ -71,6 +71,7 @@ SCENES = {
     "new-secret": "kashkul.actions.create('secret'); setTimeout(() => document.querySelector('#generate').click(), 300)",
     "edit": "kashkul.actions.edit(kashkul.Store.state.list.entries.find(e => e.title).id)",
     "settings": "kashkul.actions.openSettings()",
+    "about": "kashkul.actions.openSettings(); setTimeout(() => document.querySelector('.setting.about').scrollIntoView(), 400)",
     "settings-fa": "kashkul.actions.settings({language:'fa', hotkey:'<Control><Shift>v'}); setTimeout(() => kashkul.actions.openSettings(), 500)",
     "menu": "document.querySelector('.entry .entry-actions [data-action=more]').click()",
     "search": "kashkul.actions.search('orders')",

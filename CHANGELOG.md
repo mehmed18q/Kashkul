@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1 — 2026-12-01
+
+- The Kashkul logo in the window: the sidebar, the loading screen, the quick picker and About.
+- APT repository: install and update with `apt` from the project site.
+
 ## 1.0.0 — 2026-12-01
 
 First release.

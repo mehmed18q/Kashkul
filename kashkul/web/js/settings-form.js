@@ -125,7 +125,7 @@
           <div class="shortcuts">${SHORTCUTS.map(([keys, label]) => h`<kbd>${keys}</kbd><span>${t(label)}</span>`)}</div>
         </section>
         <section class="settings-section"><h3>${t('About')}</h3>
-          <div class="setting"><span class="text"><span><strong>${t('Kashkul')}</strong> <span dir="ltr">${status.info?.version || ''}</span></span>
+          <div class="setting about"><img class="about-logo" src="icon.svg" alt="" /><span class="text"><span><strong>${t('Kashkul')}</strong> <span dir="ltr">${status.info?.version || ''}</span></span>
             <small>${t('Development by')} <span translate="no">${status.info?.author || ''}</span> · ${t('Copy. Keep. Find.')}</small></span>
             <button type="button" class="button" data-shell="github">${icon('github')}GitHub</button></div>
         </section>`;

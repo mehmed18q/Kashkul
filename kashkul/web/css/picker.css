@@ -53,10 +53,10 @@ body.picker-page {
 .picker-search input::-webkit-search-cancel-button {
   display: none;
 }
-.picker-search .icon-button svg {
-  width: 19px;
-  height: 19px;
-  color: var(--accent);
+.picker-search .icon-button .logo {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
 }
 .picker-tabs {
   display: flex;

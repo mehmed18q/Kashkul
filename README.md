@@ -43,9 +43,10 @@ or cut is kept with the time you copied it; a global shortcut opens a quick pick
 
 ## Install
 
-Ubuntu 24.04+ (amd64): download the `.deb` from the
-[latest release](https://github.com/mehmed18q/Kashkul/releases/latest) and run
-`sudo apt install ./kashkul_*.deb`. It includes its own Python and Qt runtime; GNOME Keyring (which
+Ubuntu 24.04+ (amd64): add the APT repository from the
+[project site](https://mehmed18q.github.io/Kashkul/) (updates then arrive with `apt upgrade`), or
+download the `.deb` from the [latest release](https://github.com/mehmed18q/Kashkul/releases/latest)
+and run `sudo apt install ./kashkul_*.deb`. It includes its own Python and Qt runtime; GNOME Keyring (which
 Ubuntu has) keeps the password key.
 
 ## Run from source

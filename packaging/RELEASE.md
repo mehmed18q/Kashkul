@@ -7,7 +7,7 @@ container, so it needs no newer GLIBC than 2.39 and runs on 24.04 and later.
 
 ```bash
 python3 scripts/build_ubuntu24.py        # Docker: builds the image, the .deb, and runs the bundle under Xvfb
-sudo apt install ./dist/kashkul_1.0.0-1_amd64.deb
+sudo apt install ./dist/kashkul_*_amd64.deb
 ```
 
 `scripts/build_deb.py --local` builds a package on the host for that machine only.

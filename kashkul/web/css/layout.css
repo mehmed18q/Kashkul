@@ -29,20 +29,13 @@
   gap: 11px;
   padding: 0 6px 20px;
 }
+/* The application icon itself, so the window looks like the app in the dock. */
 .brand-mark {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   border-radius: 12px;
-  background: linear-gradient(140deg, var(--solid), hsl(var(--hue) var(--sat) 28%));
-  color: #fff;
-  box-shadow: 0 6px 16px hsl(var(--hue) var(--sat) 35% / 0.3);
-}
-.brand-mark svg {
-  width: 25px;
-  height: 25px;
-  stroke-width: 1.8;
+  box-shadow: 0 6px 16px #4b2fb033;
+  flex-shrink: 0;
 }
 .brand-name {
   font-size: 19px;
