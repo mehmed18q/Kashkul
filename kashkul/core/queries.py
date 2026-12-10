@@ -10,7 +10,7 @@ from __future__ import annotations
 import unicodedata
 from dataclasses import dataclass
 
-from kashkul.core.entries import Kind
+from kashkul.core.entries import CLIPS, Kind
 
 MAX_PAGE = 500
 SORTS = ("recent", "created", "copies", "title")
@@ -30,14 +30,14 @@ class View:
     filter: Filter
 
 
-_CLIPS = (Kind.TEXT, Kind.IMAGE)
 VIEWS: dict[str, View] = {
     view.key: view
     for view in (
-        View("all", Filter(kinds=_CLIPS)),
+        View("all", Filter(kinds=CLIPS)),
         View("pinned", Filter(pinned=True)),
-        View("saved", Filter(kinds=_CLIPS, saved=True)),
+        View("saved", Filter(kinds=CLIPS, saved=True)),
         View("secrets", Filter(kinds=(Kind.SECRET,))),
+        View("cards", Filter(kinds=(Kind.CARD,))),
         View("text", Filter(kinds=(Kind.TEXT,), formats=("text", "number", "email"))),
         View("links", Filter(kinds=(Kind.TEXT,), formats=("link",))),
         View("commands", Filter(kinds=(Kind.TEXT,), formats=("command", "code", "json", "path"))),

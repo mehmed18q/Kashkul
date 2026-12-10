@@ -15,6 +15,7 @@
     too_large: 'It is larger than the limit in Settings.',
     not_found: 'This entry no longer exists.',
     title_required: 'A title is required.',
+    fields_required: 'Add at least one field.',
     internal: 'Something went wrong; see the log.',
   };
   const VAULT_ERRORS = {
@@ -60,6 +61,13 @@
       }
       Toast.show({ tone: 'ok', title: t('Copied'), body: entry ? ViewModel.headline(entry).slice(0, 90) : '', key: 'copy', timeout: 1800 });
     },
+    /** Copy one value of a card: field ``field`` of group ``group``. */
+    async copyField(id, group, field) {
+      const result = await call('entry.copy', { id, part: 'field', group, field });
+      if (!result.ok) return actions.fail(t('Not copied'), result.error);
+      const title = result.name ? t('{name} copied', { name: result.name }) : t('Copied');
+      Toast.show({ tone: 'ok', title, body: result.value.slice(0, 90), key: 'copy', timeout: 1800 });
+    },
     pin(ids, pinned) {
       call('entry.pin', { ids, pinned });
       Toast.show({ tone: 'ok', title: pinned ? t('Pinned') : t('Unpinned'), key: 'pin', timeout: 1600 });
@@ -100,15 +108,20 @@
       actions.offerUndo(result.ids, t('History cleared'));
     },
     edit(id) {
-      const entry = Store.entry(id);
-      if (entry?.kind === 'secret') secretForm.open(id);
-      else entryForm.open(id);
+      const kind = Store.entry(id)?.kind;
+      if (kind === 'secret') secretForm.open(id);
+      else if (kind === 'card') cardForm.open(id);
+      else entryForm.open(id); // also when the entry is not listed: it hands over by kind
     },
     editSecret(id) {
       secretForm.open(id);
     },
+    editCard(id) {
+      cardForm.open(id);
+    },
     create(kind = 'text') {
       if (kind === 'secret') secretForm.open();
+      else if (kind === 'card') cardForm.open();
       else entryForm.open();
     },
     async toggleReveal(id) {
@@ -145,8 +158,9 @@
       const entry = Store.entry(id);
       if (!entry) return;
       const secret = entry.kind === 'secret';
+      const copyLabel = secret ? t('Copy password') : entry.kind === 'card' ? t('Copy all') : t('Copy');
       Menu.open(anchor, [
-        { icon: 'copy', label: secret ? t('Copy password') : t('Copy'), shortcut: 'Enter', run: () => actions.copy(id) },
+        { icon: 'copy', label: copyLabel, shortcut: 'Enter', run: () => actions.copy(id) },
         secret && entry.username ? { icon: 'user', label: t('Copy username'), run: () => actions.copy(id, 'username') } : null,
         { icon: 'info', label: t('Details'), shortcut: 'Space', run: () => actions.select(id, { details: true }) },
         { icon: 'edit', label: entry.kind === 'image' ? t('Title and note…') : t('Edit…'), shortcut: 'E', run: () => actions.edit(id) },
@@ -200,6 +214,7 @@
   const details = Details.create({ actions });
   const entryForm = EntryForm.create({ actions });
   const secretForm = SecretForm.create({ actions });
+  const cardForm = CardForm.create({ actions });
   const settingsForm = SettingsForm.create({ actions });
 
   // ------------------------------------------------------------------ shell rendering
@@ -287,6 +302,7 @@
       Menu.open(event.currentTarget, [
         { icon: 'bookmark', label: t('New snippet'), shortcut: 'Ctrl+N', run: () => actions.create('text') },
         { icon: 'key', label: t('New password'), shortcut: 'Ctrl+Shift+N', run: () => actions.create('secret') },
+        { icon: 'card', label: t('New card'), run: () => actions.create('card') },
       ]);
     $('#sort-button').onclick = (event) =>
       Menu.open(
@@ -325,11 +341,11 @@
     if (document.querySelector('dialog[open]') || Menu.isOpen) return;
     const typing = event.target.closest?.('input, textarea, select, [contenteditable]');
     const ctrl = event.ctrlKey || event.metaKey;
-    const views = ['all', 'pinned', 'saved', 'secrets'];
+    const views = ['all', 'pinned', 'saved', 'secrets', 'cards'];
     if (ctrl && event.key === ',') return stop(event, () => settingsForm.open());
     if (ctrl && event.code === 'KeyN') return stop(event, () => actions.create(event.shiftKey ? 'secret' : 'text'));
     if (ctrl && event.code === 'KeyF') return stop(event, () => $('#search').select());
-    if (ctrl && /^Digit[1-4]$/.test(event.code)) return stop(event, () => actions.view(views[Number(event.code.slice(5)) - 1]));
+    if (ctrl && /^Digit[1-5]$/.test(event.code)) return stop(event, () => actions.view(views[Number(event.code.slice(5)) - 1]));
     if (event.key === 'Escape') {
       header.close();
       if (Store.state.ui.drawer) return stop(event, () => Store.ui({ drawer: null }));

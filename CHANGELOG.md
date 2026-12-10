@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Cards: a title over fields you name yourself, optionally in groups, such as the IDs, username
+  and phone number of an account. Each value copies with one click (without becoming history),
+  the whole card copies as text, and a card can be typed or pasted as text. A Cards view in the
+  sidebar (`Ctrl+5`), New card in the New menu and the tray, and a Cards tab in the quick picker
+  that lists every value on its own.
+
 ## 1.0.1 — 2026-12-01
 
 - The Kashkul logo in the window: the sidebar, the loading screen, the quick picker and About.

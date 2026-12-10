@@ -92,6 +92,7 @@
         const result = await Native.call('entry.get', { id });
         if (!result.ok) return;
         if (result.entry.kind === 'secret') return actions.editSecret(id);
+        if (result.entry.kind === 'card') return actions.editCard(id);
         editing = result.entry;
       }
       format = editing?.formatLocked ? editing.format : 'auto';

@@ -16,6 +16,7 @@ test('headline prefers the title and folds several lines into one', () => {
   assert.equal(ViewModel.headline({ kind: 'text', title: '', preview: '{\n  "a": 1\n}' }), '{ "a": 1 }');
   assert.equal(ViewModel.headline({ kind: 'image', title: '', width: 4, height: 3 }), 'Image 4×3');
   assert.equal(ViewModel.headline({ kind: 'secret', title: '' }), 'Untitled password');
+  assert.equal(ViewModel.headline({ kind: 'card', title: '' }), 'Untitled card');
 });
 
 test('groupByDay keeps order and starts a group at every new day', () => {

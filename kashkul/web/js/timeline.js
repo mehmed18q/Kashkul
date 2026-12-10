@@ -5,6 +5,7 @@
   const { h, raw, icon, $, on, highlight } = U;
   const { describe, headline, groupByDay, groupable, VIEWS } = ViewModel;
   const t = (key, params) => I18n.t(key, params);
+  const CARD_FIELDS = 12; // a longer card shows the rest in the details drawer
 
   function create({ actions }) {
     const root = $('#timeline');
@@ -14,7 +15,8 @@
       const ui = Store.state.ui;
       const info = describe(entry);
       const secret = entry.kind === 'secret';
-      const titled = !!entry.title || secret;
+      const isCard = entry.kind === 'card';
+      const titled = !!entry.title || secret || isCard;
       const stamp = dated === 'created' ? entry.created : entry.copied;
       const meta = [
         entry.pinned && !entry.title ? h`<span>${icon('pin')}${t('Pinned')}</span>` : '',
@@ -25,13 +27,17 @@
         ${EntryView.tile(entry)}
         <div class="entry-body">
           ${titled ? h`<div class="entry-title">${entry.pinned ? icon('pin') : ''}<span dir="auto">${raw(highlight(headline(entry), search))}</span></div>` : ''}
-          ${secret ? EntryView.secret(entry, ui.revealed.get(entry.id)) : EntryView.preview(entry, search)}
+          ${secret
+            ? EntryView.secret(entry, ui.revealed.get(entry.id))
+            : isCard
+              ? EntryView.card(entry, search, { limit: CARD_FIELDS })
+              : EntryView.preview(entry, search)}
           ${meta.some(Boolean) ? h`<div class="entry-meta">${meta}</div>` : ''}
         </div>
         <div class="entry-side">
           <time class="entry-time" title="${I18n.dateTime(stamp)}">${dated ? I18n.time(stamp) : I18n.ago(stamp)}</time>
           <div class="entry-actions">
-            <button class="icon-button copy-action" data-action="copy" title="${secret ? t('Copy password') : t('Copy (Enter)')}">${icon('copy')}</button>
+            <button class="icon-button copy-action" data-action="copy" title="${secret ? t('Copy password') : isCard ? t('Copy all') : t('Copy (Enter)')}">${icon('copy')}</button>
             <button class="icon-button" data-action="pin" aria-pressed="${entry.pinned}" title="${entry.pinned ? t('Unpin') : t('Pin')}">${icon('pin')}</button>
             <button class="icon-button" data-action="more" title="${t('More')}" aria-haspopup="menu">${icon('more')}</button>
           </div>
@@ -95,6 +101,8 @@
       const run = {
         copy: () => actions.copy(id),
         'copy-username': () => actions.copy(id, 'username'),
+        'copy-field': () => actions.copyField(id, Number(button.dataset.group), Number(button.dataset.field)),
+        details: () => actions.select(id, { details: true }),
         reveal: () => actions.toggleReveal(id),
         pin: () => actions.pin([id], !Store.entry(id)?.pinned),
         // The card re-renders when it becomes selected, so anchor the menu to where

@@ -178,6 +178,18 @@ body.picker-page {
   font-size: 11px;
   white-space: nowrap;
 }
+.row-value {
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+.picker-row[aria-selected='true'] .row-value {
+  color: var(--accent);
+}
 .picker-row .icon-button {
   min-width: 26px;
   height: 26px;
@@ -228,6 +240,25 @@ body.picker-page {
   max-width: 100%;
   border-radius: 8px;
   border: 1px solid var(--line);
+}
+.preview-card {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  gap: 2px 14px;
+  margin: 0;
+  font-size: 12px;
+}
+.preview-card dt {
+  color: var(--muted);
+}
+.preview-card dd {
+  margin: 0;
+}
+.preview-card dt,
+.preview-card dd {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .preview-facts {
   display: flex;

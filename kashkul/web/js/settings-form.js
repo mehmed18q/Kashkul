@@ -16,7 +16,7 @@
     ['E', 'Edit'],
     ['P', 'Pin or unpin'],
     ['Delete', 'Delete'],
-    ['Ctrl+1…4', 'History, Pinned, Saved, Passwords'],
+    ['Ctrl+1…5', 'History, Pinned, Saved, Passwords, Cards'],
     ['Ctrl+,', 'Settings'],
     ['Esc', 'Close panels or clear the search'],
   ];

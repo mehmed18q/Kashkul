@@ -26,8 +26,28 @@ test('selection moves and clamps', () => {
 test('tabs cycle in both directions', () => {
   const { PickerModel } = load();
   assert.equal(PickerModel.nextTab('all', 1), 'pinned');
-  assert.equal(PickerModel.nextTab('all', -1), 'secrets');
-  assert.equal(PickerModel.nextTab('secrets', 1), 'all');
+  assert.equal(PickerModel.nextTab('all', -1), 'cards');
+  assert.equal(PickerModel.nextTab('cards', 1), 'all');
+});
+
+test('the Cards tab lists the values that match the search', () => {
+  const { PickerModel } = load();
+  const card = {
+    id: 'c1',
+    title: 'Salam Gold Information',
+    groups: [
+      { title: 'Basalam', fields: [{ name: 'User Id', value: '26335642' }, { name: 'Vendor Id', value: '1569675' }, { name: 'Note', value: '' }] },
+      { title: 'Salam Gold', fields: [{ name: 'User Id', value: '6866681' }] },
+    ],
+  };
+  const values = (search) => plain(PickerModel.fieldRows([card], search).map((row) => row.value));
+  assert.deepEqual(values(''), ['26335642', '1569675', '6866681']); // a field without a value is not listed
+  assert.deepEqual(values('vendor'), ['1569675']);
+  assert.deepEqual(values('basalam user'), ['26335642']);
+  assert.deepEqual(values('information'), ['26335642', '1569675', '6866681']); // the card's own title
+  assert.deepEqual(values('matched in the note'), ['26335642', '1569675', '6866681']);
+  const row = PickerModel.fieldRows([card], 'vendor')[0];
+  assert.deepEqual(plain({ id: row.id, group: row.group, field: row.field, heading: row.heading }), { id: 'c1:0:1', group: 0, field: 1, heading: 'Basalam' });
 });
 
 test('keys map to commands', () => {

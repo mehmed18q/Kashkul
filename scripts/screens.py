@@ -67,6 +67,11 @@ SCENES = {
     "pinned": "kashkul.actions.view('pinned')",
     "all": "kashkul.actions.view('all')",
     "images": "kashkul.actions.view('images')",
+    "cards": "kashkul.actions.view('cards')",
+    "card-details": "kashkul.actions.view('cards'); setTimeout(() => kashkul.actions.select(kashkul.Store.state.list.entries[0].id, {details:true}), 600)",
+    "new-card": "kashkul.actions.create('card')",
+    "edit-card": "kashkul.actions.view('cards'); setTimeout(() => kashkul.actions.edit(kashkul.Store.state.list.entries[0].id), 600)",
+    "card-text": "kashkul.actions.view('cards'); setTimeout(() => kashkul.actions.edit(kashkul.Store.state.list.entries[0].id), 600); setTimeout(() => document.querySelector('[data-mode=text]').click(), 1200)",
     "new": "kashkul.actions.create('text')",
     "new-secret": "kashkul.actions.create('secret'); setTimeout(() => document.querySelector('#generate').click(), 300)",
     "edit": "kashkul.actions.edit(kashkul.Store.state.list.entries.find(e => e.title).id)",
@@ -88,6 +93,10 @@ PICKER_SCENES = {
     "picker-secrets": (
         {},
         "kashkulPicker.COMMANDS.tab({view:'secrets'}); setTimeout(() => kashkulPicker.COMMANDS.reveal(), 400)",
+    ),
+    "picker-cards": (
+        {},
+        "kashkulPicker.COMMANDS.tab({view:'cards'}); setTimeout(() => kashkulPicker.COMMANDS.move({step:1}), 400)",
     ),
     "picker-search": (
         {},
@@ -151,6 +160,34 @@ def fill(app: Application, clock):
             },
             done.append,
         )
+    clock[0] = now - DAY
+    app.save_card(
+        {
+            "title": "Company details",
+            "groups": [
+                {
+                    "title": "",
+                    "fields": [
+                        {"name": "Company", "value": "Example Trading Co."},
+                        {"name": "National ID", "value": "10320654789"},
+                        {"name": "Economic code", "value": "411122223333"},
+                    ],
+                },
+                {
+                    "title": "Bank",
+                    "fields": [
+                        {"name": "IBAN", "value": "IR06 0170 0000 0012 3456 7890 01"},
+                        {"name": "Account", "value": "0123456789"},
+                    ],
+                },
+            ],
+        }
+    )
+    app.save_card(
+        {
+            "text": "My accounts\n* GitHub:\n- Username: octocat\n- User ID: 583231\n* Shop:\n- Customer number: 902114"
+        }
+    )
     clock[0] = now
     entries = app.query({"view": "all"})["entries"]
     first = next(e for e in entries if e["preview"].startswith("kubectl -n orders"))

@@ -4,7 +4,7 @@
   'use strict';
   const { h, raw, icon, $, $$, on, highlight, debounce } = U;
   const { describe, headline } = ViewModel;
-  const { pinnedFirst, move, nextTab, command, PAGE } = PickerModel;
+  const { pinnedFirst, fieldRows, move, nextTab, command, PAGE } = PickerModel;
   const t = (key, params) => I18n.t(key, params);
   const call = (method, params) => Native.call(method, params);
   const media = matchMedia('(prefers-color-scheme: dark)');
@@ -28,6 +28,8 @@
     if (state.view === 'all') {
       const [pinned, recent] = await Promise.all([query('pinned', 40), query('all')]);
       entries = pinnedFirst(pinned.entries || [], recent.entries || []);
+    } else if (state.view === 'cards') {
+      entries = fieldRows((await query('cards')).entries || [], state.search.trim());
     } else {
       entries = (await query(state.view)).entries || [];
     }
@@ -49,7 +51,22 @@
     if (I18n.language !== settings.language) I18n.setLanguage(settings.language);
   }
 
+  /** A value of a card, in the Cards tab: its name, where it is from, and the value itself. */
+  function fieldRow(row, index) {
+    const from = [row.heading, row.card.title].filter(Boolean).join(' · ');
+    return h`<li class="picker-row" role="option" data-id="${row.id}" aria-selected="${row.id === state.selected}">
+      <span class="row-key" dir="ltr">${index < 9 ? I18n.num(index + 1) : ''}</span>
+      ${EntryView.tile(row.card, 'small')}
+      <span class="row-text">
+        <strong dir="auto">${raw(highlight(row.name || row.value, state.search))}</strong>
+        <small dir="auto">${row.card.pinned ? icon('pin') : ''}${raw(highlight(from, state.search))}</small>
+      </span>
+      ${row.name ? h`<span class="row-value"><bdi>${raw(highlight(row.value, state.search))}</bdi></span>` : ''}
+    </li>`;
+  }
+
   function row(entry, index) {
+    if (entry.kind === 'field') return fieldRow(entry, index);
     const info = describe(entry);
     const secret = entry.kind === 'secret';
     const revealed = state.revealed.get(entry.id);
@@ -57,6 +74,7 @@
     if (secret) sub = entry.username || entry.url || t('Password');
     else if (entry.title) sub = (entry.preview || '').split('\n')[0];
     else if (entry.kind === 'image') sub = I18n.size(entry.size);
+    else if (entry.kind === 'card') sub = EntryView.sizeFact(entry);
     else sub = t(info.label) + (entry.lines > 1 ? ` · ${t('{n} lines', { n: I18n.num(entry.lines) })}` : '');
     const main = secret && revealed != null ? revealed : headline(entry);
     return h`<li class="picker-row" role="option" data-id="${entry.id}" aria-selected="${entry.id === state.selected}">
@@ -80,6 +98,15 @@
       return h`<div class="preview-facts">${user}${url}<span>${icon('lock')}${t('Hidden everywhere until you press the eye')}</span></div>`;
     }
     if (entry.kind === 'image') return h`<img class="preview-image" src="${entry.thumbnail}" alt="${t('Copied image')}" />`;
+    if (entry.kind === 'field') {
+      const heading = entry.heading ? h`<span>${icon('folder')}<bdi>${entry.heading}</bdi></span>` : '';
+      return h`<pre class="preview-text">${entry.value}</pre>
+        <div class="preview-facts"><span>${icon('card')}<bdi>${entry.card.title}</bdi></span>${heading}</div>`;
+    }
+    if (entry.kind === 'card') {
+      const fields = (entry.groups || []).flatMap((group) => group.fields);
+      return h`<dl class="preview-card">${fields.map((field) => h`<dt><bdi>${field.name}</bdi></dt><dd><bdi>${field.value}</bdi></dd>`)}</dl>`;
+    }
     const info = describe(entry);
     return h`<pre class="preview-text ${info.mono ? 'mono' : ''}">${entry.preview}${entry.shortened ? '…' : ''}</pre>
       <div class="preview-facts">${EntryView.facts(entry)}<span>${I18n.dateTime(entry.copied)}</span></div>`;
@@ -117,7 +144,9 @@
 
   async function copy(id, part) {
     if (!id) return;
-    const result = await call('entry.copy', { id, part });
+    const item = state.entries.find((entry) => entry.id === id);
+    const request = item?.kind === 'field' ? { id: item.card.id, part: 'field', group: item.group, field: item.field } : { id, part };
+    const result = await call('entry.copy', request);
     if (result.ok) dismiss();
   }
 
@@ -161,7 +190,8 @@
     'copy-index': ({ index }) => copy(state.entries[index]?.id),
     reveal: () => toggleReveal(state.selected),
     pin: async () => {
-      const entry = state.entries.find((item) => item.id === state.selected);
+      const selected = state.entries.find((item) => item.id === state.selected);
+      const entry = selected?.kind === 'field' ? selected.card : selected; // a value pins its card
       if (entry) await call('entry.pin', { ids: [entry.id], pinned: !entry.pinned });
       load();
     },

@@ -22,7 +22,7 @@ or cut is kept with the time you copied it; a global shortcut opens a quick pick
   paths, colors, emails or numbers, and shown accordingly.
 - **Quick picker.** A global shortcut (Ctrl+Alt+V by default) opens a floating picker on the screen
   under the mouse: type to search, ↑/↓ and Enter to copy, Alt+1…9 for the first nine, Tab to switch
-  between Recent, Pinned, Saved and Passwords. It closes after copying, so you paste right away.
+  between Recent, Pinned, Saved, Passwords and Cards. It closes after copying, so you paste right away.
 - **Saved snippets.** Add commands, addresses or templates by hand with a title and a note, or give
   any copied entry a title. Anything titled, added by hand or pinned is kept forever; plain history is
   trimmed to the limits you choose (a count, an age).
@@ -32,6 +32,11 @@ or cut is kept with the time you copied it; a global shortcut opens a quick pick
   the eye; they hide again by themselves. A copied password is removed from the clipboard after 30
   seconds and marked so other clipboard managers skip it. A generator and a strength meter help
   choose good ones.
+- **Cards.** Keep details you hand out often (account IDs, a username, a phone number, company or
+  bank details) on a card: give it a title, name each field yourself, and group fields under
+  headings if you like. Every value is copied with one click, and the whole card as text. A card
+  can also be typed or pasted as text (`* Group:` then `- Name: value` lines). In the quick
+  picker, the Cards tab lists each value on its own, so typing a field's name finds it.
 - **Respectful recording.** Copies that password managers (KeePassXC, Bitwarden…) mark as secret are
   never kept, even when GNOME later restores them without the mark. Recording can be paused from
   the sidebar, the tray or `kashkul --pause`.
@@ -94,7 +99,7 @@ Three desktop restrictions shape Kashkul:
 ## Keyboard
 
 Main window: `Ctrl+N` new snippet · `Ctrl+Shift+N` new password · `/` search · `↑`/`↓` move ·
-`Enter` copy · `Space` details · `E` edit · `P` pin · `Delete` delete · `Ctrl+1…4` views ·
+`Enter` copy · `Space` details · `E` edit · `P` pin · `Delete` delete · `Ctrl+1…5` views ·
 `Ctrl+,` settings · `Esc` close or clear.
 
 Quick picker: `Enter` copy and close · `Shift+Enter` copy the username · `Ctrl+E` show or hide a
@@ -105,7 +110,8 @@ Kashkul · `Esc` clear the search or close.
 
 ```
 kashkul/
-  core/        the domain, no Qt and no I/O: entries, format detection (a list of detectors),
+  core/        the domain, no Qt and no I/O: entries, cards (named fields; their text form),
+               format detection (a list of detectors),
                capture rules (a chain: paused, password-manager mark, remembered secret, blank,
                images off, too large, repeat), retention, views as specifications, settings,
                accelerators, password generation

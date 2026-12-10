@@ -20,6 +20,7 @@
   const KINDS = {
     image: { icon: 'image', label: 'Image' },
     secret: { icon: 'key', label: 'Password' },
+    card: { icon: 'card', label: 'Card' },
   };
   /** Formats offered when the user chooses one by hand. */
   const CHOOSABLE = ['auto', 'text', 'command', 'code', 'json', 'link', 'path'];
@@ -47,6 +48,12 @@
       empty: ['shield', 'Keep passwords safe', 'Passwords are encrypted with a key kept in your system keyring and never shown until you press the eye.'],
       action: ['New password', 'secret'],
     },
+    cards: {
+      title: 'Cards',
+      subtitle: 'Your details in fields you name; every value copies with a click',
+      empty: ['card', 'Keep your details at hand', 'Make a card for yourself, an account or a company: name each field as you like, and copy any value with one click.'],
+      action: ['New card', 'card'],
+    },
     text: { title: 'Text', subtitle: 'Words, numbers and addresses', empty: ['text', 'No text yet', ''] },
     links: { title: 'Links', subtitle: 'Web addresses you copied', empty: ['link', 'No links yet', ''] },
     commands: { title: 'Commands & code', subtitle: 'Shell commands, code, JSON and paths', empty: ['terminal', 'No commands yet', ''] },
@@ -73,6 +80,7 @@
     if (entry.title) return entry.title;
     if (entry.kind === 'image') return t('Image {w}×{h}', { w: I18n.num(entry.width || 0), h: I18n.num(entry.height || 0) });
     if (entry.kind === 'secret') return t('Untitled password');
+    if (entry.kind === 'card') return t('Untitled card');
     // Several lines read best as one: "{ "service": "orders", "replicas": 3, … }".
     return (entry.preview || '').replace(/\s+/g, ' ').trim();
   }

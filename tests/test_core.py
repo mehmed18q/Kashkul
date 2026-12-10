@@ -1,6 +1,6 @@
 import unittest
 
-from kashkul.core import accelerators, formats, passwords, retention
+from kashkul.core import accelerators, cards, formats, passwords, retention
 from kashkul.core import settings as settings_model
 from kashkul.core.capture import CaptureContext, Captured, CapturePolicy, SecretMemory
 from kashkul.core.entries import Entry, Kind, Origin, preview, summary, text_digest
@@ -50,10 +50,18 @@ class EntryTests(unittest.TestCase):
         self.assertTrue(self.entry(origin=Origin.MANUAL).kept)
         self.assertTrue(self.entry(kind=Kind.SECRET).kept)
 
-    def test_saved_excludes_secrets_and_plain_copies(self):
+    def test_saved_excludes_secrets_cards_and_plain_copies(self):
         self.assertTrue(self.entry(title="t").saved)
         self.assertFalse(self.entry(kind=Kind.SECRET, title="t").saved)
+        self.assertFalse(self.entry(kind=Kind.CARD, origin=Origin.MANUAL, title="t").saved)
         self.assertFalse(self.entry(pinned=True).saved)
+
+    def test_card_summary_lists_its_fields(self):
+        text = cards.dump([("Bank", (("Account", "0123"), ("IBAN", "IR12")))])
+        data = summary(self.entry(kind=Kind.CARD, origin=Origin.MANUAL, title="Me", text=text))
+        self.assertEqual(data["fields"], 2)
+        self.assertEqual(data["groups"][0]["fields"][1], {"name": "IBAN", "value": "IR12"})
+        self.assertNotIn("text", data)
 
     def test_preview_shortens_long_text(self):
         excerpt, shortened = preview("\n".join(str(i) for i in range(20)))
@@ -65,6 +73,71 @@ class EntryTests(unittest.TestCase):
         secret = self.entry(kind=Kind.SECRET, title="Bank", text="")
         self.assertNotIn("text", summary(secret))
         self.assertIn("username", summary(secret))
+
+
+class CardTests(unittest.TestCase):
+    TEXT = (
+        "Salam Gold Information\n\n"
+        "* Basalam:\n- User Id: 26335642\n- Username: @salamgold\n"
+        "* Salam Gold:\n- User Id: 6866681\n"
+    )
+
+    def test_reads_a_card_written_as_text(self):
+        title, groups = cards.parse(self.TEXT)
+        self.assertEqual(title, "Salam Gold Information")
+        self.assertEqual(
+            groups,
+            [
+                ("Basalam", (("User Id", "26335642"), ("Username", "@salamgold"))),
+                ("Salam Gold", (("User Id", "6866681"),)),
+            ],
+        )
+
+    def test_text_round_trip(self):
+        title, groups = cards.parse(self.TEXT)
+        self.assertEqual(cards.parse(cards.format_text(groups, title)), (title, groups))
+        self.assertTrue(cards.format_text(groups).startswith("* Basalam:\n- User Id: 26335642"))
+
+    def test_text_variants(self):
+        cases = {
+            "# Bank\nAccount\t0123": [("Bank", (("Account", "0123"),))],
+            "**Work**\n* Email: a@b.c": [("Work", (("Email", "a@b.c"),))],
+            "Office:\n- Site: https://x.org\n- https://y.org": [
+                ("Office", (("Site", "https://x.org"), ("", "https://y.org")))
+            ],
+            "  - Time: 10:30\n\n- Code:abc": [("", (("Time", "10:30"), ("Code", "abc")))],
+            "* Empty:\n* Kept:\n- a: 1": [("Kept", (("a", "1"),))],
+        }
+        for text, expected in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(cards.parse(text), ("", expected))
+
+    def test_clean_drops_blanks_and_caps_untrusted_input(self):
+        groups = cards.clean(
+            [
+                {"title": "  A  ", "fields": [{"name": " x ", "value": "1\n2"}, {"name": "", "value": " "}]},
+                {"title": "empty", "fields": []},
+                "junk",
+                {"fields": [{"name": "n" * 500, "value": "v"}] * (cards.MAX_FIELDS + 5)},
+            ]
+        )
+        self.assertEqual(groups[0], ("A", (("x", "1 2"),)))
+        self.assertEqual(len(groups), 2)
+        self.assertEqual(cards.count(groups), cards.MAX_FIELDS)
+        self.assertEqual(len(groups[1][1][0][0]), cards.NAME_LIMIT)
+        self.assertEqual(cards.clean("nope"), [])
+
+    def test_storage_and_positions(self):
+        groups = [("گروه", (("نام", "مقدار"),))]
+        stored = cards.dump(groups)
+        self.assertIn("مقدار", stored)  # readable, so search finds it
+        self.assertNotIn("value", stored)
+        self.assertEqual(cards.load(stored), groups)
+        self.assertEqual(cards.load("not json"), [])
+        self.assertEqual(cards.field(groups, "0", 0), ("نام", "مقدار"))
+        self.assertIsNone(cards.field(groups, 0, 1))
+        self.assertIsNone(cards.field(groups, -1, 0))
+        self.assertIsNone(cards.field(groups, None, 0))
 
 
 class CapturePolicyTests(unittest.TestCase):

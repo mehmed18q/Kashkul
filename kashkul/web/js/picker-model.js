@@ -2,13 +2,39 @@
  * map to commands and how the selection moves. Tested in Node. */
 (() => {
   'use strict';
-  const TABS = ['all', 'pinned', 'saved', 'secrets'];
+  const TABS = ['all', 'pinned', 'saved', 'secrets', 'cards'];
   const PAGE = 120;
+  const MAX_FIELD_ROWS = 400;
 
   /** Pinned entries first, then the rest in their own order, without duplicates. */
   function pinnedFirst(pinned, recent, limit = PAGE) {
     const seen = new Set(pinned.map((entry) => entry.id));
     return [...pinned, ...recent.filter((entry) => !seen.has(entry.id))].slice(0, limit);
+  }
+
+  /** The Cards tab lists values rather than cards: one row per field that has a
+   * value. With a search, a card shows the fields that match it, or all of them
+   * when the card matched elsewhere (its title, its note, a Persian letter variant). */
+  function fieldRows(cards, search = '') {
+    const terms = search.toLowerCase().split(/\s+/).filter(Boolean);
+    const rows = cards.flatMap((card) => {
+      const fields = (card.groups || []).flatMap((group, g) =>
+        group.fields.map((field, f) => ({
+          id: `${card.id}:${g}:${f}`,
+          kind: 'field',
+          card,
+          group: g,
+          field: f,
+          heading: group.title,
+          name: field.name,
+          value: field.value,
+        }))
+      );
+      const text = (row) => `${card.title} ${row.heading} ${row.name} ${row.value}`.toLowerCase();
+      const matching = fields.filter((row) => terms.every((term) => text(row).includes(term)));
+      return (matching.length ? matching : fields).filter((row) => row.value);
+    });
+    return rows.slice(0, MAX_FIELD_ROWS);
   }
 
   /** The id ``step`` places away from ``selected`` (clamped), or the first one. */
@@ -45,5 +71,5 @@
     return keys[event.key] || null;
   }
 
-  window.PickerModel = { TABS, PAGE, pinnedFirst, move, nextTab, command };
+  window.PickerModel = { TABS, PAGE, pinnedFirst, fieldRows, move, nextTab, command };
 })();

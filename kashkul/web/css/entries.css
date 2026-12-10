@@ -151,6 +151,9 @@ body[data-density='compact'] .entry .tile {
 [data-kind='secret'] {
   --tile: var(--f-secret);
 }
+[data-kind='card'] {
+  --tile: var(--f-card);
+}
 
 .entry-body {
   display: flex;
@@ -402,6 +405,91 @@ body[data-density='compact'] .entry-thumb {
 }
 .url-link:hover {
   text-decoration: underline;
+}
+
+/* Cards: every field is a row that copies its value when pressed */
+.card-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 2px;
+}
+.entry .card-groups {
+  max-width: 680px;
+}
+.card-group h4 {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.card-fields {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-small);
+  background: var(--code);
+  overflow: hidden;
+}
+.card-field {
+  display: grid;
+  grid-template-columns: min(34%, 170px) minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: 12px;
+  min-height: 30px;
+  padding: 4px 10px;
+  border-top: 1px solid var(--line-soft);
+  text-align: start;
+}
+.card-field:first-child {
+  border-top: 0;
+}
+body[data-density='compact'] .card-field {
+  min-height: 26px;
+  padding-block: 2px;
+}
+.card-field:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+.card-field:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.card-name,
+.card-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.card-name {
+  color: var(--muted);
+  font-size: 12px;
+}
+.card-value {
+  font-size: 13px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+.card-copy {
+  width: 14px;
+  height: 14px;
+  color: var(--accent);
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.card-field:hover:not(:disabled) .card-copy,
+.card-field:focus-visible .card-copy {
+  opacity: 1;
+}
+.card-field mark {
+  background: color-mix(in srgb, var(--warn), transparent 65%);
+  color: inherit;
+  border-radius: 3px;
+}
+.card-more {
+  align-self: flex-start;
+  font-size: 12px;
 }
 
 /* Empty states */

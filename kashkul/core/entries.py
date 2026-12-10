@@ -1,4 +1,4 @@
-"""The entry: one thing Kashkul keeps, whether copied, typed in or secret.
+"""The entry: one thing Kashkul keeps, whether copied, typed in, secret or a card.
 
 An entry is *kept* (never trimmed by retention) when it is pinned, a secret,
 added by hand, or given a title or note: anything the user cared about. Plain
@@ -12,7 +12,7 @@ import uuid
 from dataclasses import dataclass, field, replace
 from enum import StrEnum
 
-from kashkul.core import formats
+from kashkul.core import cards, formats
 
 PREVIEW_CHARS = 360
 PREVIEW_LINES = 8
@@ -24,6 +24,10 @@ class Kind(StrEnum):
     TEXT = "text"
     IMAGE = "image"
     SECRET = "secret"
+    CARD = "card"  # named fields; see kashkul.core.cards
+
+
+CLIPS = (Kind.TEXT, Kind.IMAGE)  # what the clipboard gives; the history lists only these
 
 
 class Origin(StrEnum):
@@ -75,10 +79,8 @@ class Entry:
 
     @property
     def saved(self) -> bool:
-        """Curated by the user: typed in, titled or annotated (secrets have their own view)."""
-        return self.kind is not Kind.SECRET and (
-            self.origin is Origin.MANUAL or bool(self.title or self.note)
-        )
+        """Curated by the user: typed in, titled or annotated (secrets and cards have their own views)."""
+        return self.kind in CLIPS and (self.origin is Origin.MANUAL or bool(self.title or self.note))
 
     def with_changes(self, **changes) -> Entry:
         return replace(self, **changes)
@@ -142,6 +144,9 @@ def summary(entry: Entry) -> dict:
         )
     elif entry.kind is Kind.IMAGE:
         data.update(width=entry.image.width, height=entry.image.height, size=entry.image.size)
+    elif entry.kind is Kind.CARD:
+        groups = cards.load(entry.text)
+        data.update(groups=cards.as_dicts(groups), fields=cards.count(groups))
     else:
         data.update(username=entry.secret.username, url=entry.secret.url)
     return data

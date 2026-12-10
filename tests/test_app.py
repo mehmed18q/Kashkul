@@ -158,6 +158,85 @@ class ApplicationTests(unittest.TestCase):
         self.assertEqual(self.app.record_shortcut({"code": "KeyB"})["error"]["code"], "shortcut_invalid")
 
 
+class CardTests(unittest.TestCase):
+    GROUPS = [
+        {
+            "title": "Basalam",
+            "fields": [{"name": "User Id", "value": "26335642"}, {"name": "Hash", "value": "o1n1X4"}],
+        },
+        {"title": "Salam Gold", "fields": [{"name": "User Id", "value": "6866681"}]},
+    ]
+
+    def setUp(self):
+        self.folder = tempfile.TemporaryDirectory()
+        self.app, self.fakes = make_app(Path(self.folder.name))
+        self.app.boot()
+
+    def tearDown(self):
+        self.folder.cleanup()
+
+    def save(self, **params):
+        return self.app.save_card({"title": "Salam Gold Information", "groups": self.GROUPS, **params})
+
+    def copy(self, **params):
+        responses = Responses()
+        self.app.copy(params, responses)
+        return responses.last
+
+    def test_cards_have_their_own_view(self):
+        card_id = self.save()["id"]
+        self.app.add_text({"text": "a snippet"})
+        listed = self.app.query({"view": "cards"})["entries"]
+        self.assertEqual([(c["id"], c["kind"], c["fields"]) for c in listed], [(card_id, "card", 3)])
+        self.assertEqual(listed[0]["groups"][0]["fields"][0], {"name": "User Id", "value": "26335642"})
+        counts = self.app.snapshot()["counts"]
+        self.assertEqual((counts["cards"], counts["all"], counts["saved"]), (1, 1, 1))
+        self.app.pin({"ids": [card_id]})
+        self.assertEqual([r["id"] for r in self.app.query({"view": "pinned"})["entries"]], [card_id])
+
+    def test_search_finds_names_and_values(self):
+        card_id = self.save()["id"]
+        for term in ("o1n1x4", "salam gold", "user id"):
+            with self.subTest(term=term):
+                found = self.app.query({"view": "cards", "search": term})["entries"]
+                self.assertEqual([r["id"] for r in found], [card_id])
+        self.assertEqual(self.app.query({"view": "cards", "search": "value"})["total"], 0)
+
+    def test_copying_one_value_or_the_whole_card(self):
+        card_id = self.save()["id"]
+        result = self.copy(id=card_id, part="field", group=0, field=1)
+        self.assertEqual((result["name"], result["value"]), ("Hash", "o1n1X4"))
+        self.assertEqual(self.fakes["writer"].writes[-1], ("text", "o1n1X4", False))
+        self.app.capture(copied("o1n1X4"))  # the card keeps it: not history
+        self.assertEqual(self.app.query({})["total"], 0)
+        self.assertEqual(self.copy(id=card_id, part="field", group=1, field=5)["error"]["code"], "not_found")
+        self.copy(id=card_id)
+        text = self.fakes["writer"].writes[-1][1]
+        self.assertTrue(text.startswith("Salam Gold Information\n\n* Basalam:\n- User Id: 26335642"))
+        card = self.app.query({"view": "cards"})["entries"][0]
+        self.assertEqual(card["copies"], 2)
+
+    def test_a_card_can_be_written_as_text(self):
+        result = self.app.save_card({"text": "My card\n- Phone: 0912\n* Work:\n- ID: 7"})
+        card = self.app.get({"id": result["id"]})["entry"]
+        self.assertEqual(card["title"], "My card")
+        self.assertEqual([g["title"] for g in card["groups"]], ["", "Work"])
+        parsed = self.app.parse_card({"text": "- a: 1"})
+        self.assertEqual(parsed["groups"], [{"title": "", "fields": [{"name": "a", "value": "1"}]}])
+        self.assertEqual(self.app.format_card({"groups": self.GROUPS})["text"].splitlines()[0], "* Basalam:")
+
+    def test_editing_and_validation(self):
+        card_id = self.save()["id"]
+        self.app.save_card({"id": card_id, "title": "Renamed", "groups": self.GROUPS[:1], "note": "mine"})
+        card = self.app.get({"id": card_id})["entry"]
+        self.assertEqual((card["title"], card["fields"], card["note"]), ("Renamed", 2, "mine"))
+        self.assertEqual(self.save(title=" ")["error"]["code"], "title_required")
+        self.assertEqual(self.save(groups=[{"title": "x", "fields": []}])["error"]["code"], "fields_required")
+        snippet = self.app.add_text({"text": "x"})["id"]
+        self.assertEqual(self.save(id=snippet)["error"]["code"], "not_found")
+        self.assertEqual(self.app.get({"id": snippet})["entry"]["kind"], "text")
+
+
 class SecretTests(unittest.TestCase):
     def setUp(self):
         self.folder = tempfile.TemporaryDirectory()

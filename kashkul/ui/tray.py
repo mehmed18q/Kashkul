@@ -16,6 +16,7 @@ LABELS = {
         "pause": "Pause recording",
         "text": "New snippet…",
         "secret": "New password…",
+        "card": "New card…",
         "settings": "Settings…",
         "quit": "Quit",
         "recording": "Recording your copies",
@@ -28,6 +29,7 @@ LABELS = {
         "pause": "توقف ثبت",
         "text": "یادداشت تازه…",
         "secret": "رمز تازه…",
+        "card": "کارت تازه…",
         "settings": "تنظیمات…",
         "quit": "خروج",
         "recording": "در حال ثبت کپی‌ها",
@@ -35,6 +37,9 @@ LABELS = {
         "background": "کشکول در پس‌زمینه به ثبت ادامه می‌دهد. از آیکون سینی سیستم یا با {shortcut} بازش کنید.",
     },
 }
+
+# The tray menu, top to bottom; None is a separator.
+MENU = ("show", "picker", None, "pause", None, "text", "secret", "card", "settings", None, "quit")
 
 
 class Tray(QSystemTrayIcon):
@@ -51,10 +56,11 @@ class Tray(QSystemTrayIcon):
             "pause": QAction(self.menu, checkable=True, triggered=self._toggle_recording),
             "text": QAction(self.menu, triggered=lambda: hub.show_window("new", "text")),
             "secret": QAction(self.menu, triggered=lambda: hub.show_window("new", "secret")),
+            "card": QAction(self.menu, triggered=lambda: hub.show_window("new", "card")),
             "settings": QAction(self.menu, triggered=lambda: hub.show_window("settings")),
             "quit": QAction(self.menu, triggered=quit_app),
         }
-        for key in ("show", "picker", None, "pause", None, "text", "secret", "settings", None, "quit"):
+        for key in MENU:
             self.menu.addSeparator() if key is None else self.menu.addAction(self.items[key])
         self.setContextMenu(self.menu)
         self.activated.connect(self._activated)

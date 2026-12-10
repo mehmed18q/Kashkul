@@ -59,7 +59,7 @@ _SORTS = {
     "copies": "copies DESC, copied_at DESC",
     "title": "CASE WHEN title = '' THEN 1 ELSE 0 END, title COLLATE NOCASE, copied_at DESC",
 }
-_SAVED = "(kind != 'secret' AND (origin = 'manual' OR title != '' OR note != ''))"
+_SAVED = "(kind IN ('text', 'image') AND (origin = 'manual' OR title != '' OR note != ''))"
 _COLUMNS = (
     "id, kind, origin, text, format, format_locked, title, note, pinned, copies, digest, "
     "created_at, copied_at, width, height, size, username, url"
@@ -156,7 +156,7 @@ class EntryRepository:
 
     def latest(self) -> Entry | None:
         row = self._db.execute(
-            f"SELECT {_COLUMNS} FROM entries WHERE deleted_at IS NULL AND kind != 'secret' "
+            f"SELECT {_COLUMNS} FROM entries WHERE deleted_at IS NULL AND kind IN ('text', 'image') "
             "ORDER BY copied_at DESC LIMIT 1"
         ).fetchone()
         return self._entry(row) if row else None

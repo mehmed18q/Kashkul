@@ -31,6 +31,7 @@
     <script src="js/details.js" defer></script>
     <script src="js/entry-form.js" defer></script>
     <script src="js/secret-form.js" defer></script>
+    <script src="js/card-form.js" defer></script>
     <script src="js/settings-form.js" defer></script>
     <script src="js/app.js" defer></script>
   </head>
@@ -57,6 +58,9 @@
           </button>
           <button class="nav-item" data-view="secrets">
             <svg><use href="#i-key" /></svg><span data-t>Passwords</span><span class="nav-count" data-count="secrets"></span>
+          </button>
+          <button class="nav-item" data-view="cards">
+            <svg><use href="#i-card" /></svg><span data-t>Cards</span><span class="nav-count" data-count="cards"></span>
           </button>
         </nav>
 
@@ -201,6 +205,7 @@
     <div class="toasts" id="toasts" aria-live="polite"></div>
     <dialog class="sheet medium" id="entry-dialog"></dialog>
     <dialog class="sheet medium" id="secret-dialog"></dialog>
+    <dialog class="sheet medium" id="card-dialog"></dialog>
     <dialog class="sheet" id="settings-dialog"></dialog>
     <dialog class="sheet small" id="confirm-dialog"></dialog>
     <dialog class="sheet small" id="close-dialog"></dialog>

@@ -19,7 +19,7 @@ from collections.abc import Callable
 from PySide6.QtCore import QObject, QTimer, Signal
 
 from kashkul import APP_NAME, AUTHOR, AUTHOR_URL, REPOSITORY, VERSION
-from kashkul.core import accelerators, formats, passwords, retention
+from kashkul.core import accelerators, cards, formats, passwords, retention
 from kashkul.core import settings as settings_model
 from kashkul.core.capture import CaptureContext, Captured, CapturePolicy, SecretMemory
 from kashkul.core.entries import (
@@ -318,12 +318,15 @@ class Application(QObject):
     # ------------------------------------------------------------ copying
 
     def copy(self, params, respond: Respond):
-        """Put an entry (or one field of a password entry) on the clipboard."""
+        """Put an entry (or one field of a password entry or a card) on the clipboard."""
         entry = self.repository.get(str(params.get("id", "")))
         if entry is None:
             respond(_failure("not_found"))
             return
         part = params.get("part") or "value"
+        if entry.kind is Kind.CARD:
+            respond(self._copy_card(entry, params, part))
+            return
         if entry.kind is Kind.SECRET:
             if part in {"username", "url"}:
                 value = entry.secret.username if part == "username" else entry.secret.url
@@ -347,6 +350,23 @@ class Application(QObject):
         self._last_digest = entry.digest
         self._touch(entry)
         respond({"ok": True, "part": "value"})
+
+    def _copy_card(self, entry: Entry, params, part: str) -> dict:
+        groups = cards.load(entry.text)
+        if part == "field":
+            found = cards.field(groups, params.get("group"), params.get("field"))
+            if found is None:
+                return _failure("not_found")
+            name, value = found
+            if not value:
+                return _failure("empty")
+        else:
+            part, name, value = "value", "", cards.format_text(groups, entry.title)
+        # The card already keeps it: copying a value from it is not history.
+        self._last_digest = text_digest(value)
+        self._writer.text(value)
+        self._touch(entry)
+        return {"ok": True, "part": part, "name": name, "value": value}
 
     def copy_text(self, params) -> dict:
         """Put arbitrary text on the clipboard (a path or a command shown in the interface)."""
@@ -379,6 +399,47 @@ class Application(QObject):
     def _touch(self, entry: Entry):
         self.repository.update(entry.with_changes(copied_at=self._clock(), copies=entry.copies + 1))
         self._entries_changed()
+
+    # ------------------------------------------------------------ cards
+
+    def save_card(self, params) -> dict:
+        """Create or edit a card from its groups, or from the card written as text."""
+        entry_id = str(params.get("id") or "")
+        existing = self.repository.get(entry_id) if entry_id else None
+        if entry_id and (existing is None or existing.kind is not Kind.CARD):
+            return _failure("not_found")
+        if "text" in params:
+            written_title, groups = cards.parse(params.get("text"))
+        else:
+            written_title, groups = "", cards.clean(params.get("groups"))
+        title = clean_title(params.get("title")) or written_title
+        if not title:
+            return _failure("title_required")
+        if not groups:
+            return _failure("fields_required")
+        now = self._clock()
+        entry = existing or Entry(new_id(), Kind.CARD, Origin.MANUAL, now, now, copies=0)
+        entry = entry.with_changes(
+            title=title,
+            note=clean_note(params.get("note")),
+            pinned=bool(params.get("pinned", entry.pinned)),
+            text=cards.dump(groups),
+        )
+        if existing is None:
+            self.repository.add(entry)
+        else:
+            self.repository.update(entry)
+        self._entries_changed()
+        return {"ok": True, "id": entry.id}
+
+    def parse_card(self, params) -> dict:
+        """The groups (and title) of a card written as text, for the editor."""
+        title, groups = cards.parse(params.get("text"))
+        return {"ok": True, "title": title, "groups": cards.as_dicts(groups)}
+
+    def format_card(self, params) -> dict:
+        """A card's groups written as text, for the editor."""
+        return {"ok": True, "text": cards.format_text(cards.clean(params.get("groups")))}
 
     # ------------------------------------------------------------ passwords
 
